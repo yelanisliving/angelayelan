@@ -20,6 +20,18 @@ const labelingUrl =
   'https://docs.google.com/spreadsheets/d/1kunlqvag6vXkwClyrXMOl8vKZKrqTVIrXMRTmVU4lzw/edit?usp=sharing';
 
 const base = '/projects/birdie';
+const correctExamples = [
+  { src: `${base}/testing-correct-1.webp`, alt: 'Correct prediction: fist raised with the forearm vertical, labeled arm opened (1.00).', w: 1006, h: 726 },
+  { src: `${base}/testing-correct-2.webp`, alt: 'Correct prediction: fist raised near the head with the elbow out, labeled arm not opened (0.04).', w: 998, h: 718 },
+  { src: `${base}/testing-correct-3.webp`, alt: 'Correct prediction: fist raised beside the head, labeled arm not opened (0.00).', w: 1028, h: 742 },
+];
+
+const misclassifiedExamples = [
+  { src: `${base}/testing-wrong-1.webp`, alt: 'Misclassified: hand raised in front of the face, labeled arm opened (0.96).', w: 974, h: 748 },
+  { src: `${base}/testing-wrong-2.webp`, alt: 'Misclassified: fist raised near the head with the elbow out, labeled arm not opened (0.20).', w: 1030, h: 748 },
+  { src: `${base}/testing-wrong-3.webp`, alt: 'Misclassified: fist raised with the forearm vertical, labeled arm opened (1.00).', w: 996, h: 724 },
+];
+
 const datasetPhotos = [
   {
     src: `${base}/build-photo-good.webp`,
@@ -334,14 +346,61 @@ const datasetPhotos = [
     </section>
 
     <section
-      class="birdie-study__panel birdie-study__panel--testing"
+      class="birdie-study__panel birdie-study__panel--testing birdie-study__panel--scroll"
       id="birdie-panel-testing"
       role="tabpanel"
       aria-labelledby="birdie-tab-testing"
       data-panel="testing"
       hidden
     >
-      <p class="birdie-study__empty">testing notes coming soon.</p>
+      <div class="birdie-study__step">
+        <h2>1. Model Performance</h2>
+        <p class="birdie-study__stat">
+          <strong>94.29%</strong>
+          <span>- Validation accuracy in one CNN run</span>
+        </p>
+        <figure class="birdie-study__loss">
+          <img
+            src={`${base}/testing-loss.webp`}
+            alt="Line chart titled CNN Training Loss: training loss falls from about 6.5 at epoch 1 to nearly 0 by epoch 20."
+            width="1536"
+            height="1024"
+            loading="lazy"
+          />
+          <figcaption>
+            CNN training loss over 20 epochs, falling from about 6.5 to near zero
+          </figcaption>
+        </figure>
+      </div>
+
+      <div class="birdie-study__step">
+        <h2>2. Incorrect vs. Correct Predictions</h2>
+
+        <p class="birdie-study__example-label">Correct Examples</p>
+        <div class="birdie-study__examples birdie-study__examples--correct">
+          {
+            correctExamples.map((example) => (
+              <img src={example.src} alt={example.alt} width={example.w} height={example.h} loading="lazy" />
+            ))
+          }
+        </div>
+
+        <p class="birdie-study__example-label">Misclassified Examples</p>
+        <div class="birdie-study__examples birdie-study__examples--wrong">
+          {
+            misclassifiedExamples.map((example) => (
+              <img src={example.src} alt={example.alt} width={example.w} height={example.h} loading="lazy" />
+            ))
+          }
+        </div>
+
+        <p class="birdie-study__step-copy birdie-study__step-copy--testing">
+          We suspected that the model was relying on elbow-bend angles rather than the intended arm
+          positioning.<br />
+          This prompted us to revisit mislabeled images, collect additional training examples, and
+          investigate how the dataset influenced the model’s predictions.
+        </p>
+      </div>
     </section>
 
     <section
