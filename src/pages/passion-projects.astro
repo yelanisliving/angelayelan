@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import Reveal from '../components/Reveal.astro';
 import { getCollection } from 'astro:content';
 import sortingHatCover from '../../photography/one.webp';
 import colorGradingCover from '../../photography/two.webp';
@@ -31,8 +32,8 @@ const projectImageOverrides: Record<string, { src: string; alt: string }> = {
 >
   <section class="projects-index" aria-labelledby="projects-title">
     <header class="projects-index__intro">
-      <h1 id="projects-title">projects</h1>
-      <p>
+      <h1 id="projects-title" data-reveal>projects</h1>
+      <p data-reveal>
         build build and build
       </p>
     </header>
@@ -44,7 +45,7 @@ const projectImageOverrides: Record<string, { src: string; alt: string }> = {
           const image = projectImageOverrides[slug];
 
           return (
-            <a class="project-tile" href={`/passion-projects/${slug}`}>
+            <a class="project-tile" data-reveal href={`/passion-projects/${slug}`}>
               <div class="project-tile__media">
                 {image || project.data.image ? (
                   <img
@@ -67,4 +68,5 @@ const projectImageOverrides: Record<string, { src: string; alt: string }> = {
       }
     </div>
   </section>
+  <Reveal />
 </BaseLayout>

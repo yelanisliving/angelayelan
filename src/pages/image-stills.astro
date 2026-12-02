@@ -1,45 +1,21 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import Reveal from '../components/Reveal.astro';
 
-const stillSets = [
-  {
-    layout: 'triptych',
-    caption: '"a thing is not beautiful because it lasts." - Vision from Avengers',
-    photos: [
-      { src: '/images/image-stills/1.jpg', fileName: 'set-01-a.jpg', alt: 'Describe the first photo in this collection' },
-      { src: '/images/image-stills/2.jpg', fileName: 'set-01-b.jpg', alt: 'Describe the second photo in this collection' },
-      { src: '/images/image-stills/3.jpg', fileName: 'set-01-c.jpg', alt: 'Describe the third photo in this collection' },
-    ],
-  },
-  {
-    layout: 'portrait',
-    caption: 'i developed this film photo! (it is a physical print)',
-    photos: [
-      { src: '/images/image-stills/four.webp', fileName: 'set-02-a.jpg', alt: 'Describe this portrait photograph' },
-    ],
-  },
-  {
-    layout: 'triptych',
-    caption: 'from my sony digital camera',
-    photos: [
-      { src: '/images/image-stills/five.webp', fileName: 'set-03-a.jpg', alt: 'Describe the first photo in this collection' },
-      { src: '/images/image-stills/6.JPG', fileName: 'set-03-b.jpg', alt: 'Describe the second photo in this collection' },
-      { src: '/images/image-stills/7.JPG', fileName: 'set-03-c.jpg', alt: 'Describe the third photo in this collection' },
-    ],
-  },
-  {
-    layout: 'triptych',
-    caption: 'warner bros. studio, hollywood',
-    photos: [
-      { src: '/images/image-stills/8.JPG', fileName: 'set-04-a.jpg', alt: 'Describe the first photo in this collection' },
-      { src: '/images/image-stills/9.jpg', fileName: 'set-04-b.jpg', alt: 'Describe the second photo in this collection' },
-      { src: '/images/image-stills/10.JPG', fileName: 'set-04-c.jpg', alt: 'Describe the third photo in this collection' },
-    ],
-  },
+// Collage positions are percentages of the stage (x, y, width), so the arrangement scales as one
+// piece. `ratio` is each photo's width / height. Add or move a photo by editing this list.
+const photos = [
+  { src: '/images/image-stills/6.JPG', alt: 'A group of people silhouetted against a pink and orange sunset over the city', x: 23.4, y: 10.5, w: 24.1, ratio: 1.5 },
+  { src: '/images/image-stills/four.webp', alt: 'A black and white print of crocheted toys beside a vase of leaves', x: 48.5, y: 0.0, w: 19.1, ratio: 0.85 },
+  { src: '/images/image-stills/2.jpg', alt: 'A woman in an orange top holding a small yellow flower in warm backlight', x: 68.6, y: 7.4, w: 20.4, ratio: 1.57 },
+  { src: '/images/image-stills/9.jpg', alt: 'People filming on a grassy field beneath the Hollywood sign', x: 68.6, y: 37.3, w: 30.9, ratio: 1.65 },
+  { src: '/images/image-stills/8.JPG', alt: 'Two people seen from behind inside a vehicle, looking at a monitor', x: 48.5, y: 50.3, w: 19.1, ratio: 1.5 },
+  { src: '/images/image-stills/five.webp', alt: 'Flowers and leaves in silhouette against a glowing sunset window', x: 30.4, y: 47.2, w: 17.2, ratio: 0.67 },
+  { src: '/images/image-stills/1.jpg', alt: 'A blurred yellow flower in soft green light', x: 5.0, y: 46.6, w: 24.4, ratio: 1.5 },
+  { src: '/images/image-stills/10.JPG', alt: 'Production trailers parked in front of a Warner Bros. building', x: 10.5, y: 83.0, w: 18.8, ratio: 1.5 },
+  { src: '/images/image-stills/3.jpg', alt: 'A hand holding a yellow crocheted flower and a small charm', x: 48.6, y: 79.6, w: 30.8, ratio: 1.61 },
+  { src: '/images/image-stills/7.JPG', alt: 'Autumn trees seen through a window, lit by low sun', x: 80.5, y: 79.6, w: 19.5, ratio: 1.5 },
 ];
-
-// Put photography in public/images/image-stills/, then replace each empty `src`
-// above with a path such as `/images/image-stills/set-01-a.jpg`.
 ---
 
 <BaseLayout
@@ -47,62 +23,34 @@ const stillSets = [
   description="A collection of photography by Angela Yelan."
 >
   <section class="image-stills-page" data-image-stills aria-labelledby="image-stills-page-title">
-    <div class="image-stills-stage">
-      <header class="image-stills-heading">
+    <div class="image-stills-collage">
+      <header class="image-stills-heading" data-reveal>
         <a class="image-stills-back" href="/exhibit">
           <span aria-hidden="true">←</span> back
         </a>
-        <h1 id="image-stills-page-title">image stills</h1>
-        <button
-          class="camera-trigger"
-          type="button"
-          aria-label="Take a picture and show the next photo collection"
-        >
-          <span class="camera-trigger__label" aria-hidden="true">click me!</span>
-          <img
-            src="/images/image-stills/camera-watercolor-v2.webp"
-            alt=""
-            width="1536"
-            height="1024"
-          />
-          <span class="camera-trigger__spark" aria-hidden="true"></span>
-        </button>
-    </header>
+        <h1 id="image-stills-page-title">moments<br />in time</h1>
+        <a class="image-stills-instances" href="/image-stills/instances">view instances</a>
+      </header>
 
-      <div class="image-stills-sets">
-        {stillSets.map((set, setIndex) => (
-          <figure
-            class={`image-stills-set image-stills-set--${set.layout}`}
-            data-still-set
-            hidden={setIndex !== 0}
-          >
-            <div class="image-stills-set__photos">
-              {set.photos.map((photo) => (
-                photo.src ? (
-                  <button
-                    class="image-stills-photo"
-                    type="button"
-                    data-cursor="interactive"
-                    aria-label={`View a larger version of ${photo.alt}`}
-                  >
-                    <img src={photo.src} alt={photo.alt} loading="eager" />
-                  </button>
-                ) : (
-                  <div class="image-stills-placeholder" role="img" aria-label={`Placeholder for ${photo.alt}`}>
-                    <span>your photo here</span>
-                    <small>{photo.fileName}</small>
-                  </div>
-                )
-              ))}
-            </div>
-            <figcaption>{set.caption}</figcaption>
-          </figure>
-        ))}
-      </div>
-
-      <p class="sr-only" data-still-status aria-live="polite">
-        Showing photo collection 1 of {stillSets.length}.
-      </p>
+      <ul class="image-stills-photos">
+        {
+          photos.map((photo) => (
+            <li
+              data-reveal
+              style={`--x:${photo.x}%;--y:${photo.y}%;--w:${photo.w}%;--ratio:${photo.ratio};`}
+            >
+              <button
+                class="image-stills-photo"
+                type="button"
+                data-cursor="interactive"
+                aria-label={`View a larger version: ${photo.alt}`}
+              >
+                <img src={photo.src} alt={photo.alt} loading="eager" />
+              </button>
+            </li>
+          ))
+        }
+      </ul>
     </div>
 
     <div class="image-stills-lightbox" data-lightbox hidden>
@@ -116,75 +64,12 @@ const stillSets = [
   </section>
 </BaseLayout>
 
+<Reveal />
+
 <script>
   const gallery = document.querySelector<HTMLElement>('[data-image-stills]');
 
   if (gallery) {
-    const trigger = gallery.querySelector<HTMLButtonElement>('.camera-trigger');
-    const sets = Array.from(gallery.querySelectorAll<HTMLElement>('[data-still-set]'));
-    const status = gallery.querySelector<HTMLElement>('[data-still-status]');
-    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    let activeIndex = 0;
-    let isChanging = false;
-
-    let fadeToken = 0;
-
-    const waitForImages = (set: HTMLElement) =>
-      Promise.race([
-        Promise.all(
-          Array.from(set.querySelectorAll<HTMLImageElement>('img')).map((img) =>
-            img.decode().catch(() => undefined),
-          ),
-        ),
-        new Promise((resolve) => window.setTimeout(resolve, 1500)),
-      ]);
-
-    // The next collection stays invisible until its photos are decoded, then
-    // fades in slowly so nothing pops or loads in piece by piece.
-    const showNextSet = () => {
-      const token = ++fadeToken;
-      sets[activeIndex]?.setAttribute('hidden', '');
-      activeIndex = (activeIndex + 1) % sets.length;
-      const set = sets[activeIndex];
-      const photos = set?.querySelector<HTMLElement>('.image-stills-set__photos');
-      set?.removeAttribute('hidden');
-
-      if (status) {
-        status.textContent = `Showing photo collection ${activeIndex + 1} of ${sets.length}.`;
-      }
-
-      if (!set || !photos || prefersReducedMotion) return;
-
-      photos.classList.remove('is-fading-in');
-      photos.style.opacity = '0';
-
-      waitForImages(set).then(() => {
-        if (token !== fadeToken) return;
-        photos.style.opacity = '';
-        photos.classList.add('is-fading-in');
-      });
-    };
-
-    trigger?.addEventListener('click', () => {
-      if (isChanging || sets.length < 2) return;
-      isChanging = true;
-      gallery.classList.remove('is-snapping');
-      void gallery.offsetWidth;
-      gallery.classList.add('is-snapping');
-      showNextSet();
-
-      if (prefersReducedMotion) {
-        gallery.classList.remove('is-snapping');
-        isChanging = false;
-        return;
-      }
-
-      window.setTimeout(() => {
-        gallery.classList.remove('is-snapping');
-        isChanging = false;
-      }, 380);
-    });
-
     const lightbox = gallery.querySelector<HTMLElement>('[data-lightbox]');
     const lightboxImage = lightbox?.querySelector<HTMLImageElement>('[data-lightbox-image]');
     const lightboxClose = lightbox?.querySelector<HTMLButtonElement>('.image-stills-lightbox__close');

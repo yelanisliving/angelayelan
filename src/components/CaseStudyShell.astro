@@ -1,0 +1,121 @@
+---
+// Shared tabbed case-study layout: back link, tab bar, a (visually hidden when scrolling)
+// title, and one panel per section. Each panel's content comes from a slot named after the
+// section id. Blocks fade in on scroll via Reveal.astro. Styles live in global.css under `.birdie-study*`.
+import Reveal from './Reveal.astro';
+
+interface Section {
+  id: string;
+  label: string;
+  /** Panels that scroll the page instead of fitting one locked screen. */
+  scroll?: boolean;
+  /**
+   * `stack`: a scrolling column of centered headings, copy and figures (like BIRDIE's build tab).
+   * `pending`: a short centered placeholder for a tab that has no content yet.
+   */
+  kind?: 'stack' | 'pending';
+}
+
+interface Props {
+  title: string;
+  /** Accessible name for the tab list, e.g. "BIRDIE case study sections". */
+  tabsLabel: string;
+  /** Unique prefix for element ids on the page. */
+  idPrefix: string;
+  sections: Section[];
+}
+
+const { title, tabsLabel, idPrefix, sections } = Astro.props;
+
+// Slot names must be static in Astro, so each named slot is rendered to HTML here.
+const panelHtml = await Promise.all(sections.map((section) => Astro.slots.render(section.id)));
+---
+
+<article class="birdie-study" data-birdie-study>
+  <div class="birdie-study__bar">
+    <a class="birdie-study__back" href="/passion-projects">
+      <span aria-hidden="true">←</span> back
+    </a>
+    <nav class="birdie-study__tabs" role="tablist" aria-label={tabsLabel}>
+      {
+        sections.map((section, index) => (
+          <>
+            <button
+              class="birdie-study__tab"
+              type="button"
+              role="tab"
+              id={`${idPrefix}-tab-${section.id}`}
+              aria-controls={`${idPrefix}-panel-${section.id}`}
+              aria-selected={index === 0 ? 'true' : 'false'}
+              tabindex={index === 0 ? 0 : -1}
+              data-tab={section.id}
+            >
+              {section.label}
+            </button>
+            {index < sections.length - 1 && (
+              <span class="birdie-study__tab-separator" aria-hidden="true">·</span>
+            )}
+          </>
+        ))
+      }
+    </nav>
+  </div>
+
+  <h1>{title}</h1>
+
+  <div class="birdie-study__panels">
+    {
+      sections.map((section, index) => (
+        <section
+          class={`birdie-study__panel birdie-study__panel--${section.id}${section.scroll ? ' birdie-study__panel--scroll' : ''}${section.kind ? ` birdie-study__panel--${section.kind}` : ''}`}
+          id={`${idPrefix}-panel-${section.id}`}
+          role="tabpanel"
+          aria-labelledby={`${idPrefix}-tab-${section.id}`}
+          data-panel={section.id}
+          hidden={index === 0 ? undefined : true}
+        >
+          <Fragment set:html={panelHtml[index]} />
+        </section>
+      ))
+    }
+  </div>
+</article>
+
+<Reveal />
+
+<script>
+  const study = document.querySelector<HTMLElement>('[data-birdie-study]');
+
+  if (study) {
+    const tabs = Array.from(study.querySelectorAll<HTMLButtonElement>('[data-tab]'));
+    const panels = Array.from(study.querySelectorAll<HTMLElement>('[data-panel]'));
+
+    const select = (id: string, moveFocus = false) => {
+      tabs.forEach((tab) => {
+        const active = tab.dataset.tab === id;
+        tab.setAttribute('aria-selected', String(active));
+        tab.tabIndex = active ? 0 : -1;
+        if (active && moveFocus) tab.focus();
+      });
+      panels.forEach((panel) => {
+        panel.hidden = panel.dataset.panel !== id;
+      });
+      history.replaceState(null, '', id === 'overview' ? location.pathname : `#${id}`);
+      window.scrollTo(0, 0);
+    };
+
+    tabs.forEach((tab, index) => {
+      tab.addEventListener('click', () => select(tab.dataset.tab ?? 'overview'));
+      tab.addEventListener('keydown', (event) => {
+        const offset = event.key === 'ArrowRight' ? 1 : event.key === 'ArrowLeft' ? -1 : 0;
+        if (!offset) return;
+        event.preventDefault();
+        const next = tabs[(index + offset + tabs.length) % tabs.length];
+        select(next.dataset.tab ?? 'overview', true);
+      });
+    });
+
+    const initial = location.hash.slice(1);
+    if (tabs.some((tab) => tab.dataset.tab === initial)) select(initial);
+  }
+</script>

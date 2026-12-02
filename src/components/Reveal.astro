@@ -1,0 +1,40 @@
+---
+// Scroll reveal: adds `.is-revealed` to each target the first time it enters the viewport.
+// The hidden state and the transition live in global.css. Blocks inside hidden tabs have no
+// layout, so they only report once their tab is shown.
+---
+
+<noscript>
+  <style>
+    .birdie-study__panel > :not(.birdie-study__step, .birdie-study__results, .birdie-study__overview-copy),
+    .birdie-study__panel > :is(.birdie-study__step, .birdie-study__results, .birdie-study__overview-copy) > *,
+    [data-reveal] {
+      opacity: 1;
+      transform: none;
+    }
+  </style>
+</noscript>
+
+<script>
+  const targets = Array.from(
+    document.querySelectorAll<HTMLElement>(
+      '.birdie-study__panel > :not(.birdie-study__step, .birdie-study__results, .birdie-study__overview-copy), .birdie-study__panel > :is(.birdie-study__step, .birdie-study__results, .birdie-study__overview-copy) > *, [data-reveal]',
+    ),
+  );
+
+  if ('IntersectionObserver' in window) {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          entry.target.classList.add('is-revealed');
+          observer.unobserve(entry.target);
+        });
+      },
+      { rootMargin: '0px 0px -8% 0px' },
+    );
+    targets.forEach((target) => observer.observe(target));
+  } else {
+    targets.forEach((target) => target.classList.add('is-revealed'));
+  }
+</script>
