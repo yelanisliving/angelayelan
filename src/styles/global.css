@@ -1355,24 +1355,7 @@ main:has(> .image-stills-page) {
   translate: -0.18rem 0;
 }
 
-.image-stills-instances {
-  margin-top: 0.5em;
-  color: var(--text);
-  font-family: "Palatino Linotype", Palatino, "Book Antiqua", "URW Palladio L", Georgia, serif;
-  font-size: clamp(0.8rem, 1.75cqw, 1.2rem);
-  font-style: italic;
-  text-decoration: underline;
-  text-underline-offset: 0.2em;
-  transition: color 180ms ease;
-}
-
-.image-stills-instances:hover,
-.image-stills-instances:focus-visible {
-  color: var(--accent);
-}
-
-.image-stills-back:focus-visible,
-.image-stills-instances:focus-visible {
+.image-stills-back:focus-visible {
   outline: 1px solid currentColor;
   outline-offset: 0.3rem;
 }
@@ -1428,15 +1411,6 @@ main:has(> .image-stills-page) {
 .image-stills-photo:focus-visible {
   outline: 1px solid currentColor;
   outline-offset: 0.25rem;
-}
-
-.coming-soon {
-  margin: clamp(2rem, 6vh, 3.5rem) 0 0;
-  color: var(--muted);
-  font-family: Georgia, "Times New Roman", serif;
-  font-size: clamp(0.92rem, 1.7vw, 1.1rem);
-  font-style: italic;
-  text-align: center;
 }
 
 .image-stills-lightbox {
@@ -4231,11 +4205,7 @@ main:has(> .birdie-study) {
     font-size: 2.6rem;
   }
 
-  .image-stills-instances {
-    font-size: 1rem;
-  }
-
-  .image-stills-photos {
+    .image-stills-photos {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 0.75rem;
