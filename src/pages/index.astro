@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import HomePainting from '../components/HomePainting.astro';
 
 const destinations = [
   {
@@ -62,12 +63,7 @@ const destinations = [
         </nav>
       </div>
 
-      <figure class="portfolio-intro__painting">
-        <img
-          src="/images/crosswalk-haze-wide-v2.webp"
-          alt="A hazy watercolor view of people moving through a city crosswalk"
-        />
-      </figure>
+      <HomePainting />
     </div>
   </section>
 </BaseLayout>

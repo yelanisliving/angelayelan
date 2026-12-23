@@ -1,0 +1,224 @@
+<figure class="home-painting" data-home-painting>
+  <div class="home-painting__stage">
+    <img
+      src="/images/crosswalk-haze-wide-v2.webp"
+      alt="A hazy watercolor view of people moving through a city crosswalk"
+      width="1671"
+      height="941"
+    />
+    <p class="home-painting__note">the world is too beautiful to lose to technology. there are too many intimate, small moments to be shared with one another and so much art, creativity, nature, and places that we have not felt yet. i want to build and research tech in ways that put people first :)</p>
+    <canvas width="1200" height="676" aria-hidden="true" hidden></canvas>
+    <div class="home-painting__cue" hidden>
+      <svg viewBox="0 0 36 26" width="36" height="26" fill="none" aria-hidden="true">
+        <path d="M2 24C14 22 23 15 33 4M23 5l10-1-1 10" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" />
+      </svg>
+      <span class="home-painting__hint--hover">hover to erase.</span>
+      <span class="home-painting__hint--touch">tap to erase.</span>
+    </div>
+  </div>
+</figure>
+
+<script>
+  async function enablePainting(painting: HTMLElement) {
+    const image = painting.querySelector('img');
+    const canvas = painting.querySelector('canvas');
+    const stage = painting.querySelector<HTMLElement>('.home-painting__stage');
+    const cue = painting.querySelector<HTMLElement>('.home-painting__cue');
+    const context = canvas?.getContext('2d');
+    if (!image || !canvas || !context || !stage || !cue) return;
+
+    try {
+      await image.decode();
+    } catch {
+      return;
+    }
+
+    const { width, height } = canvas;
+    const paper = getComputedStyle(canvas).getPropertyValue('--background').trim();
+    const radius = width * 0.105;
+    const pristine = document.createElement('canvas');
+    pristine.width = width;
+    pristine.height = height;
+    const pristineContext = pristine.getContext('2d');
+    if (!pristineContext) return;
+
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const restoreDelay = 750;
+    const restoreDuration = 2800;
+    let previous: { x: number; y: number } | undefined;
+    let restoreTimer = 0;
+    let restoreFrame = 0;
+
+    const drawPainting = () => {
+      context.drawImage(image, 0, 0, width, height);
+      // Match the static image's feathered mask before adding the paper layer.
+      context.save();
+      context.globalCompositeOperation = 'destination-in';
+      context.translate(width / 2, height / 2);
+      context.scale(width * 0.94, height * 0.88);
+      const haze = context.createRadialGradient(0, 0, 0.62, 0, 0, 1);
+      haze.addColorStop(0, '#000');
+      haze.addColorStop(1, 'transparent');
+      context.fillStyle = haze;
+      context.fillRect(-1, -1, 2, 2);
+      context.restore();
+
+      context.save();
+      context.globalCompositeOperation = 'destination-over';
+      context.fillStyle = paper;
+      context.fillRect(0, 0, width, height);
+      context.restore();
+    };
+
+    const scheduleRestore = () => {
+      window.clearTimeout(restoreTimer);
+      window.cancelAnimationFrame(restoreFrame);
+
+      restoreTimer = window.setTimeout(() => {
+        previous = undefined;
+        if (reducedMotion.matches) {
+          context.drawImage(pristine, 0, 0);
+          return;
+        }
+
+        const start = performance.now();
+        let lastProgress = 0;
+        const restore = (now: number) => {
+          const progress = Math.max(0, Math.min((now - start) / restoreDuration, 1));
+          // Blend the cached painting back in at a consistent rate.
+          context.globalAlpha = (progress - lastProgress) / (1 - lastProgress);
+          context.drawImage(pristine, 0, 0);
+          context.globalAlpha = 1;
+          lastProgress = progress;
+          if (progress < 1) restoreFrame = window.requestAnimationFrame(restore);
+        };
+        restoreFrame = window.requestAnimationFrame(restore);
+      }, reducedMotion.matches ? restoreDelay + restoreDuration : restoreDelay);
+    };
+
+    const erase = (event: PointerEvent, connect: boolean) => {
+      const bounds = canvas.getBoundingClientRect();
+      if (!bounds.width || !bounds.height) return;
+      const x = ((event.clientX - bounds.left) / bounds.width) * width;
+      const y = ((event.clientY - bounds.top) / bounds.height) * height;
+      const start = (connect && previous) || { x, y };
+      const distance = Math.hypot(x - start.x, y - start.y);
+      const steps = Math.max(1, Math.ceil(distance / (radius * 0.18)));
+
+      context.save();
+      context.globalCompositeOperation = 'destination-out';
+      for (let i = 1; i <= steps; i++) {
+        const cx = start.x + (x - start.x) * (i / steps);
+        const cy = start.y + (y - start.y) * (i / steps);
+        const brush = context.createRadialGradient(cx, cy, radius * 0.4, cx, cy, radius);
+        brush.addColorStop(0, '#000');
+        brush.addColorStop(1, 'transparent');
+        context.fillStyle = brush;
+        context.fillRect(cx - radius, cy - radius, radius * 2, radius * 2);
+      }
+      context.restore();
+      previous = connect ? { x, y } : undefined;
+      scheduleRestore();
+    };
+
+    drawPainting();
+    pristineContext.drawImage(canvas, 0, 0);
+    painting.dataset.ready = '';
+    stage.tabIndex = 0;
+    canvas.hidden = false;
+    cue.hidden = false;
+
+    stage.addEventListener('pointermove', (event) => {
+      if (event.pointerType !== 'touch') erase(event, true);
+    });
+    stage.addEventListener('pointerleave', () => { previous = undefined; });
+    stage.addEventListener('pointerup', (event) => {
+      if (event.pointerType === 'touch') erase(event, false);
+    });
+  }
+
+  document.querySelectorAll<HTMLElement>('[data-home-painting]').forEach(enablePainting);
+</script>
+
+<style>
+  .home-painting {
+    --painting-height: clamp(12.5rem, 19vw, 18rem);
+    width: 100%;
+    margin: 0;
+    translate: 0 0.35rem;
+  }
+
+  .home-painting__stage {
+    position: relative;
+    width: min(100%, calc(var(--painting-height) * 1.776));
+    margin-inline: auto;
+    container-type: inline-size;
+  }
+
+  img {
+    display: block;
+    width: 100%;
+    height: auto;
+    mask-image: radial-gradient(ellipse 94% 88% at center, #000 62%, transparent 100%);
+  }
+
+  .home-painting__note {
+    margin: 0;
+    padding: 0.35rem 6%;
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: clamp(0.72rem, 3.6cqw, 1.05rem);
+    line-height: 1.42;
+    text-align: center;
+  }
+
+  [data-ready] img {
+    opacity: 0;
+  }
+
+  [data-ready] .home-painting__note {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    padding-block-start: 1.15rem;
+  }
+
+  canvas:not([hidden]) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+
+  .home-painting__stage:focus-visible canvas {
+    visibility: hidden;
+  }
+
+  .home-painting__cue:not([hidden]) {
+    position: absolute;
+    z-index: 1;
+    right: 0;
+    bottom: calc(100% - 0.2rem);
+    display: flex;
+    align-items: flex-start;
+    gap: 0.3rem;
+    color: var(--muted);
+    font: italic 1.02rem/1.2 'Bradley Hand', 'Segoe Print', 'Comic Sans MS', cursive;
+    transform: rotate(-5deg);
+    pointer-events: none;
+  }
+
+  .home-painting__hint--hover {
+    display: none;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .home-painting__hint--hover { display: inline; }
+    .home-painting__hint--touch { display: none; }
+  }
+
+  @media (max-width: 50rem) {
+    .home-painting { --painting-height: clamp(11rem, 41vw, 15rem); }
+  }
+</style>
